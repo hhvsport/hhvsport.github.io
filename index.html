@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Hypeg Store – Nike On giảm 70%</title>
+<title>HHVSport-Authentic – Nike On giảm 70%</title>
 <meta name="description" content="Hàng Nike, On chính hãng giảm 70%. Chọn mẫu, cho vào giỏ và để lại thông tin, shop sẽ liên hệ xác nhận.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -38,7 +38,7 @@ button{cursor:pointer}
 .cartbtn b{background:var(--red);color:#fff;border-radius:11px;min-width:22px;height:22px;display:grid;place-items:center;font-size:12px;padding:0 6px}
 </style>
 <header class="top"><div class="wrap">
-  <a class="logo" href="#" id="home">HYPEG<span>.</span>STORE</a><div class="sp"></div>
+  <a class="logo" href="#" id="home">HHVSPORT<span>-</span>AUTHENTIC</a><div class="sp"></div>
   <button class="cartbtn" id="cartBtn" aria-label="Mở giỏ hàng">Giỏ hàng <b id="cartN">0</b></button>
 </div></header>
 
@@ -58,7 +58,7 @@ button{cursor:pointer}
 .tools input{flex:1 1 220px}
 .tools select{flex:0 1 auto}
 .count{color:var(--mut);font-size:13px;margin:12px 0 4px}
-@media(max-width:600px){.bar{position:static}.tools select{flex:1 1 30%;font-size:14px;padding:0 8px}}
+@media(max-width:600px){.logo{font-size:21px}.bar{position:static}.tools select{flex:1 1 30%;font-size:14px;padding:0 8px}}
 </style>
 <main id="shop">
 <section class="wrap hero">
@@ -197,7 +197,7 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);fon
 {
 /* ====== CÀI ĐẶT CỦA SHOP – sửa ở đây ====== */
 const CONFIG={
-  shop:'Hypeg Store',
+  shop:'HHVSport-Authentic',
   zalo:'0333253330',          // số Zalo nhận đơn, VD '0912345678'
   orderUrl:'https://script.google.com/macros/s/AKfycbyCYNQugZY6soNo73N7T7a6f7hhtTw_x5dF9KqiZd8xgo1o5SH6Ns6Sbng3YeOwelcVTg/exec',      // link Google Apps Script để lưu đơn vào Google Sheet (để trống nếu chưa có)
   bank:null         // VD {id:'VCB',acc:'0123456789',name:'NGUYEN THE HIEP'} để hiện QR chuyển khoản
@@ -211,8 +211,8 @@ const SZO=['XS','S','M','L','XL','XXL','2XL','3XL'];
 const szKey=s=>{const i=SZO.indexOf(s);return i>=0?100+i:(isNaN(parseFloat(s))?999:parseFloat(s))};
 let DATA=[],BY={},st={g:'',q:'',x:'',z:'',o:'n',lim:48};
 let cart={};
-const save=()=>{try{localStorage.setItem('hypeg_cart',JSON.stringify(cart))}catch(e){}};
-try{cart=JSON.parse(localStorage.getItem('hypeg_cart')||'{}')||{}}catch(e){cart={}}
+const save=()=>{try{localStorage.setItem('hhv_cart',JSON.stringify(cart))}catch(e){}};
+try{cart=JSON.parse(localStorage.getItem('hhv_cart')||'{}')||{}}catch(e){cart={}}
 
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),1800)}
 const key=(c,s)=>c+'|'+s;
@@ -298,7 +298,7 @@ async function submit(e){
   $('#doneMsg').textContent=sent?`Mã đơn ${o.id}. Shop đã nhận thông tin và sẽ liên hệ số ${phone} để xác nhận.`:`Mã đơn ${o.id}. Bấm "Nhắn đơn qua Zalo" (hoặc sao chép rồi gửi cho shop) để shop nhận được đơn.`;
   const z=$('#zaloLink');if(CONFIG.zalo){z.href='https://zalo.me/'+CONFIG.zalo.replace(/\D/g,'');z.classList.remove('hide')}
   if(CONFIG.bank&&o.pay==='Chuyển khoản'){const b=CONFIG.bank;$('#qrImg').src=`https://img.vietqr.io/image/${encodeURIComponent(b.id)}-${encodeURIComponent(b.acc)}-compact2.png?amount=${o.total}&addInfo=${encodeURIComponent(o.id)}&accountName=${encodeURIComponent(b.name)}`;$('#qrBox').classList.remove('hide')}
-  try{const h=JSON.parse(localStorage.getItem('hypeg_orders')||'[]');h.push(o);localStorage.setItem('hypeg_orders',JSON.stringify(h))}catch(x){}
+  try{const h=JSON.parse(localStorage.getItem('hhv_orders')||'[]');h.push(o);localStorage.setItem('hhv_orders',JSON.stringify(h))}catch(x){}
   cart={};save();updN();$('#goBtn').disabled=false;$('#goBtn').textContent='Gửi đơn hàng';
   location.hash='da-dat';
 }
