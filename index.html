@@ -291,7 +291,7 @@ async function submit(e){
   const o={id:'HG'+p(now.getDate())+p(now.getMonth()+1)+'-'+p(now.getHours())+p(now.getMinutes())+String(Math.floor(Math.random()*90+10)),
     time:`${p(now.getDate())}/${p(now.getMonth()+1)}/${now.getFullYear()} ${p(now.getHours())}:${p(now.getMinutes())}`,
     name,phone,addr,pay:document.querySelector('input[name=pay]:checked').value,note:$('#fNote').value.trim(),
-    items:ks.map(k=>{const [c,s]=k.split('|');return {n:BY[c].n,c,s,q:cart[k],s1:BY[c].s,m:BY[c].m}}),total:t};
+    items:ks.map(k=>{const [c,s]=k.split('|');return {n:BY[c].n,c,s,q:cart[k],s1:BY[c].s,m:BY[c].m,b:(BY[c].k||{})[s]||''}}),total:t};
   err.textContent='';$('#goBtn').disabled=true;$('#goBtn').textContent='Đang gửi…';
   let sent=false;
   if(CONFIG.orderUrl){try{await fetch(CONFIG.orderUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});sent=true}catch(x){sent=false}}
@@ -326,7 +326,7 @@ $('#copyPhone').addEventListener('click',async()=>{try{await navigator.clipboard
 window.addEventListener('hashchange',route);
 
 $('#count').textContent='Đang tải catalog…';
-fetch('data.json?v=1').then(r=>r.json()).then(d=>{
+fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{
   DATA=d;BY=Object.fromEntries(d.map(x=>[x.c,x]));
   for(const k of Object.keys(cart)){const [c,s]=k.split('|');const q=stock(c,s);if(!q)delete cart[k];else if(cart[k]>q)cart[k]=q}
   save();updN();tabs();render();route();
