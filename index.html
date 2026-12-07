@@ -181,10 +181,12 @@ footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--mut);fon
 <main id="doneView" class="hide"><div class="wrap done">
   <h1>Đã nhận đơn của bạn</h1>
   <p id="doneMsg"></p>
+  <p class="note" id="shopPhone"></p>
   <pre id="doneText"></pre>
   <div class="acts">
-    <a class="pri hide" id="zaloLink" href="#" target="_blank" rel="noopener">Nhắn đơn qua Zalo</a>
+    <a class="pri hide" id="zaloLink" href="#" target="_blank" rel="noopener">Mở Zalo shop</a>
     <button id="copyBtn" type="button">Sao chép đơn</button>
+    <button id="copyPhone" type="button">Sao chép SĐT shop</button>
     <button id="againBtn" type="button">Về catalog</button>
   </div>
   <div class="qr hide" id="qrBox"><p class="note">Chuyển khoản sau khi shop xác nhận còn hàng:</p><img id="qrImg" alt="Mã QR chuyển khoản"></div>
@@ -295,7 +297,8 @@ async function submit(e){
   if(CONFIG.orderUrl){try{await fetch(CONFIG.orderUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)});sent=true}catch(x){sent=false}}
   const txt=orderText(o);
   $('#doneText').textContent=txt;
-  $('#doneMsg').textContent=sent?`Mã đơn ${o.id}. Shop đã nhận thông tin và sẽ liên hệ số ${phone} để xác nhận.`:`Mã đơn ${o.id}. Bấm "Nhắn đơn qua Zalo" (hoặc sao chép rồi gửi cho shop) để shop nhận được đơn.`;
+  $('#doneMsg').textContent=sent?`Mã đơn ${o.id}. Shop đã nhận đơn và sẽ liên hệ số ${phone} để xác nhận còn hàng, phí ship. Bạn không cần làm gì thêm.`:`Mã đơn ${o.id}. Vui lòng sao chép đơn và nhắn Zalo cho shop để shop nhận được đơn.`;
+  if(CONFIG.zalo)$('#shopPhone').textContent=`Muốn hỏi thêm hoặc giục đơn: nhắn Zalo shop ${CONFIG.zalo} kèm nội dung đơn dưới đây.`;
   const z=$('#zaloLink');if(CONFIG.zalo){z.href='https://zalo.me/'+CONFIG.zalo.replace(/\D/g,'');z.classList.remove('hide')}
   if(CONFIG.bank&&o.pay==='Chuyển khoản'){const b=CONFIG.bank;$('#qrImg').src=`https://img.vietqr.io/image/${encodeURIComponent(b.id)}-${encodeURIComponent(b.acc)}-compact2.png?amount=${o.total}&addInfo=${encodeURIComponent(o.id)}&accountName=${encodeURIComponent(b.name)}`;$('#qrBox').classList.remove('hide')}
   try{const h=JSON.parse(localStorage.getItem('hhv_orders')||'[]');h.push(o);localStorage.setItem('hhv_orders',JSON.stringify(h))}catch(x){}
@@ -319,6 +322,7 @@ $('#lines').addEventListener('click',e=>{const b=e.target.closest('button[data-k
   save();updN();lines()});
 $('#form').addEventListener('submit',submit);
 $('#copyBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#doneText').textContent);toast('Đã sao chép đơn')}catch(x){toast('Không sao chép được, hãy bôi đen và copy')}});
+$('#copyPhone').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(CONFIG.zalo);toast('Đã sao chép '+CONFIG.zalo)}catch(x){toast('SĐT shop: '+CONFIG.zalo)}});
 window.addEventListener('hashchange',route);
 
 $('#count').textContent='Đang tải catalog…';
