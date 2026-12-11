@@ -369,6 +369,8 @@ window.addEventListener('hashchange',route);
 $('#count').textContent='Đang tải catalog…';
 fetch('data.json?v='+Date.now()).then(r=>r.json()).then(d=>{
   DATA=d;BY=Object.fromEntries(d.map(x=>[x.c,x]));
+  const P=new URLSearchParams(location.search).get('gio');
+  if(P){cart={};P.split(',').forEach(x=>{const [c,s,n]=x.split('_');if(c&&s)cart[key(c,s)]=Math.max(1,+n||1)});history.replaceState(null,'',location.pathname+'#gio-hang')}
   for(const k of Object.keys(cart)){const [c,s]=k.split('|');const q=stock(c,s);if(!q)delete cart[k];else if(cart[k]>q)cart[k]=q}
   save();updN();tabs();render();route();
 }).catch(()=>{$('#count').textContent='Không tải được catalog, hãy thử tải lại trang.'});
