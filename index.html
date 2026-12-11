@@ -137,6 +137,19 @@ form textarea{min-height:76px;resize:vertical}
 .go:disabled{opacity:.5}
 .err{color:var(--red);font-size:13px;margin-top:8px;min-height:1em}
 </style>
+<style>
+.szchk{margin:18px 0 6px;border:1.5px solid var(--red);border-radius:14px;padding:14px 14px 10px}
+.szchk h3{margin:0 0 4px;font:800 22px/1.1 'Barlow Condensed',sans-serif}
+.szchk .nt{color:var(--mut);font-size:13px;margin:0 0 10px}
+.szrow{display:flex;gap:10px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line);font-size:14px}
+.szrow b{min-width:0;flex:0 0 auto;color:var(--red)}.szrow span{color:var(--ink)}
+.szchk details{margin:8px 0 4px}.szchk summary{cursor:pointer;font-weight:600;font-size:14px;padding:6px 0}
+.szt{width:100%;border-collapse:collapse;font-size:13px;text-align:center;margin:6px 0 12px}
+.szt th{background:var(--ink);color:var(--bg);padding:6px 2px;font-weight:600}.szt td{padding:5px 2px;border-bottom:1px solid var(--line)}
+.szt td:first-child{font-weight:700;color:var(--red)}.szt caption{text-align:left;font-weight:700;padding:6px 0 4px}
+.szok{display:flex;gap:10px;align-items:flex-start;font-weight:600;font-size:14px;margin-top:10px;cursor:pointer}
+.szok input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--red);flex:0 0 auto}
+</style>
 <main id="cartView" class="hide">
 <div class="wrap cart">
   <section>
@@ -159,6 +172,14 @@ form textarea{min-height:76px;resize:vertical}
         <label><input type="radio" name="pay" value="COD"> Nhận hàng rồi trả tiền (COD)</label>
       </div>
       <label for="fNote">Ghi chú</label><textarea id="fNote" placeholder="VD: đổi size nếu hết, giờ nhận hàng…"></textarea>
+      <div class="szchk" id="szChk">
+        <h3>Kiểm tra size trước khi gửi</h3>
+        <p class="nt">Size trên web là size US. Đối chiếu size bạn chọn bên dưới, nếu chưa chắc hãy đo chân (hoặc vòng ngực/eo) rồi xem bảng.</p>
+        <div id="szLines"></div>
+        <details><summary>Xem bảng quy đổi size đầy đủ</summary><div id="szFull"></div>
+          <p class="nt">Đo chân: đặt chân lên tờ giấy, đánh dấu gót và đầu ngón dài nhất, đo cả 2 chân và lấy số dài hơn. Nằm giữa 2 size thì chọn size lớn hơn. Quần áo Nike theo chuẩn Âu–Mỹ, thường rộng hơn size châu Á. Nguồn: bảng size chính thức Nike.</p></details>
+        <label class="szok"><input type="checkbox" id="szOk"> Tôi đã kiểm tra size các sản phẩm trong giỏ</label>
+      </div>
       <button class="go" id="goBtn" type="submit">Gửi đơn hàng</button>
       <div class="err" id="err" role="alert"></div>
     </form>
@@ -256,6 +277,25 @@ function add(c,s){
   cart[k]=(cart[k]||0)+1;save();updN();render();toast(`Đã thêm ${c} size ${s} vào giỏ`);
 }
 
+const SZ={
+ M:{h:['US nam','EU','UK','CM hộp','Dài chân'],r:[['6','38.5','5.5','24','23.7'],['6.5','39','6','24.5','24.1'],['7','40','6','25','24.5'],['7.5','40.5','6.5','25.5','25'],['8','41','7','26','25.4'],['8.5','42','7.5','26.5','25.8'],['9','42.5','8','27','26.2'],['9.5','43','8.5','27.5','26.7'],['10','44','9','28','27.1'],['10.5','44.5','9.5','28.5','27.5'],['11','45','10','29','27.9'],['11.5','45.5','10.5','29.5','28.3'],['12','46','11','30','28.8']]},
+ W:{h:['US nữ','EU','UK','CM hộp','Dài chân'],r:[['5','35.5','2.5','22','21.6'],['5.5','36','3','22.5','22'],['6','36.5','3.5','23','22.4'],['6.5','37.5','4','23.5','22.9'],['7','38','4.5','24','23.3'],['7.5','38.5','5','24.5','23.7'],['8','39','5.5','25','24.1'],['8.5','40','6','25.5','24.5'],['9','40.5','6.5','26','25'],['9.5','41','7','26.5','25.4'],['10','42','7.5','27','25.8']]},
+ AM:{h:['Áo nam','Vòng ngực','Vòng eo'],r:[['XS','80–88','65–73'],['S','88–96','73–81'],['M','96–104','81–89'],['L','104–112','89–97'],['XL','112–124','97–109'],['XXL','124–136','109–121']]},
+ AW:{h:['Nữ','Vòng ngực','Vòng eo','Vòng mông'],r:[['XS','76–83','60–67','84–91'],['S','83–90','67–74','91–98'],['M','90–97','74–81','98–105'],['L','97–104','81–88','105–112'],['XL','104–114','88–98','112–120']]}};
+const SZCAP={M:'Giày nam & unisex (cm)',W:'Giày nữ (cm)',AM:'Áo nam – số đo cơ thể (cm)',AW:'Áo/quần nữ – số đo cơ thể (cm)'};
+function szInfo(d,s){
+  const shoe=d.g==='giay'||/^Giày|^Dép/.test(d.t||'');const fem=d.x==='Nữ';const u=String(s).toUpperCase().replace('2XL','XXL');
+  if(shoe){const t=fem?SZ.W:SZ.M,r=t.r.find(x=>x[0]===String(s));return r?`US ${fem?'nữ':'nam'} ${r[0]} = EU ${r[1]} · UK ${r[2]} · hộp ${r[3]} cm · hợp chân dài ~${r[4]} cm`:`Size US ${fem?'nữ':'nam'} ${s}`}
+  const t=fem?SZ.AW:SZ.AM,r=t.r.find(x=>x[0]===u);if(!r)return `Size ${s}`;
+  if(/^Quần/.test(d.t||''))return fem?`Size ${r[0]}: eo ${r[2]} · mông ${r[3]} cm`:`Size ${r[0]}: eo ${r[2]} cm`;
+  return fem?`Size ${r[0]}: ngực ${r[1]} · eo ${r[2]} · mông ${r[3]} cm`:`Size ${r[0]}: ngực ${r[1]} · eo ${r[2]} cm`;
+}
+function szBox(ks){
+  $('#szLines').innerHTML=ks.map(k=>{const [c,s]=k.split('|'),d=BY[c];return `<div class="szrow"><b>${esc(s)}</b><span>${esc(d.m||d.t)} – ${esc(szInfo(d,s))}</span></div>`}).join('');
+  if(!$('#szFull').innerHTML)$('#szFull').innerHTML=Object.keys(SZ).map(k=>`<table class="szt"><caption>${SZCAP[k]}</caption><tr>${SZ[k].h.map(x=>`<th>${x}</th>`).join('')}</tr>${SZ[k].r.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`).join('');
+  $('#szChk').classList.toggle('hide',!ks.length);
+}
+
 function lines(){
   const ks=Object.keys(cart).filter(k=>cart[k]>0&&BY[k.split('|')[0]]);
   let n=0,t=0;
@@ -263,7 +303,7 @@ function lines(){
     return `<div class="line">${d.i?`<img src="img/${encodeURIComponent(c)}.jpg" alt="">`:'<div class="ni"></div>'}<div><div class="t">#${String(d.n).padStart(3,'0')} ${esc(d.m||d.t)}</div><div class="s">${esc(c)} · Size ${esc(s)} · ${vnd(d.s)}</div></div>
     <div class="r"><div class="qty"><button type="button" data-k="${esc(k)}" data-d="-1" aria-label="Bớt">−</button><span>${q}</span><button type="button" data-k="${esc(k)}" data-d="1" aria-label="Thêm">+</button></div><button class="rm" type="button" data-k="${esc(k)}" data-d="x">Xoá</button></div></div>`}).join('');
   $('#sumN').textContent=n;$('#sumT').textContent=vnd(t);
-  $('#cartEmpty').classList.toggle('hide',n>0);$('#sumRow').classList.toggle('hide',n===0);$('#goBtn').disabled=n===0;
+  $('#cartEmpty').classList.toggle('hide',n>0);$('#sumRow').classList.toggle('hide',n===0);$('#goBtn').disabled=n===0;szBox(ks);
   return {n,t,ks};
 }
 
@@ -287,6 +327,7 @@ async function submit(e){
   const err=$('#err');
   if(!name||!addr||!/^[0-9+ .]{9,15}$/.test(phone)){err.textContent='Vui lòng điền họ tên, số điện thoại hợp lệ và địa chỉ.';return}
   const {t,ks}=lines();if(!ks.length)return;
+  if(!$('#szOk').checked){err.textContent='Vui lòng kiểm tra size và tích ô "Tôi đã kiểm tra size" trước khi gửi đơn.';$('#szChk').scrollIntoView({behavior:'smooth',block:'center'});return}
   const now=new Date();const p=n=>String(n).padStart(2,'0');
   const o={id:'HG'+p(now.getDate())+p(now.getMonth()+1)+'-'+p(now.getHours())+p(now.getMinutes())+String(Math.floor(Math.random()*90+10)),
     time:`${p(now.getDate())}/${p(now.getMonth()+1)}/${now.getFullYear()} ${p(now.getHours())}:${p(now.getMinutes())}`,
@@ -302,7 +343,7 @@ async function submit(e){
   const z=$('#zaloLink');if(CONFIG.zalo){z.href='https://zalo.me/'+CONFIG.zalo.replace(/\D/g,'');z.classList.remove('hide')}
   if(CONFIG.bank&&o.pay==='Chuyển khoản'){const b=CONFIG.bank;$('#qrImg').src=`https://img.vietqr.io/image/${encodeURIComponent(b.id)}-${encodeURIComponent(b.acc)}-compact2.png?amount=${o.total}&addInfo=${encodeURIComponent(o.id)}&accountName=${encodeURIComponent(b.name)}`;$('#qrBox').classList.remove('hide')}
   try{const h=JSON.parse(localStorage.getItem('hhv_orders')||'[]');h.push(o);localStorage.setItem('hhv_orders',JSON.stringify(h))}catch(x){}
-  cart={};save();updN();$('#goBtn').disabled=false;$('#goBtn').textContent='Gửi đơn hàng';
+  cart={};save();updN();$('#szOk').checked=false;$('#goBtn').disabled=false;$('#goBtn').textContent='Gửi đơn hàng';
   location.hash='da-dat';
 }
 
