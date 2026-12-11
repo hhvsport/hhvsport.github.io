@@ -174,10 +174,10 @@ form textarea{min-height:76px;resize:vertical}
       <label for="fNote">Ghi chú</label><textarea id="fNote" placeholder="VD: đổi size nếu hết, giờ nhận hàng…"></textarea>
       <div class="szchk" id="szChk">
         <h3>Kiểm tra size trước khi gửi</h3>
-        <p class="nt">Size trên web là size US. Đối chiếu size bạn chọn bên dưới, nếu chưa chắc hãy đo chân (hoặc vòng ngực/eo) rồi xem bảng.</p>
+        <p class="nt">Size trên web là size US. Đối chiếu size bạn chọn bên dưới, nếu chưa chắc hãy đo bàn chân (hoặc vòng ngực/eo) rồi xem bảng.</p>
         <div id="szLines"></div>
         <details><summary>Xem bảng quy đổi size đầy đủ</summary><div id="szFull"></div>
-          <p class="nt">Đo chân: đặt chân lên tờ giấy, đánh dấu gót và đầu ngón dài nhất, đo cả 2 chân và lấy số dài hơn. Nằm giữa 2 size thì chọn size lớn hơn. Quần áo Nike theo chuẩn Âu–Mỹ, thường rộng hơn size châu Á. Nguồn: bảng size chính thức Nike.</p></details>
+          <p class="nt">Đo bàn chân: đặt bàn chân lên tờ giấy, đánh dấu gót và đầu ngón dài nhất, đo cả 2 bàn chân và lấy số dài hơn. Nằm giữa 2 size thì chọn size lớn hơn. Quần áo Nike theo chuẩn Âu–Mỹ, thường rộng hơn size châu Á. Nguồn: bảng size chính thức Nike.</p></details>
         <label class="szok"><input type="checkbox" id="szOk"> Tôi đã kiểm tra size các sản phẩm trong giỏ</label>
       </div>
       <button class="go" id="goBtn" type="submit">Gửi đơn hàng</button>
@@ -278,14 +278,14 @@ function add(c,s){
 }
 
 const SZ={
- M:{h:['US nam','EU','UK','CM hộp','Dài chân'],r:[['6','38.5','5.5','24','23.7'],['6.5','39','6','24.5','24.1'],['7','40','6','25','24.5'],['7.5','40.5','6.5','25.5','25'],['8','41','7','26','25.4'],['8.5','42','7.5','26.5','25.8'],['9','42.5','8','27','26.2'],['9.5','43','8.5','27.5','26.7'],['10','44','9','28','27.1'],['10.5','44.5','9.5','28.5','27.5'],['11','45','10','29','27.9'],['11.5','45.5','10.5','29.5','28.3'],['12','46','11','30','28.8']]},
- W:{h:['US nữ','EU','UK','CM hộp','Dài chân'],r:[['5','35.5','2.5','22','21.6'],['5.5','36','3','22.5','22'],['6','36.5','3.5','23','22.4'],['6.5','37.5','4','23.5','22.9'],['7','38','4.5','24','23.3'],['7.5','38.5','5','24.5','23.7'],['8','39','5.5','25','24.1'],['8.5','40','6','25.5','24.5'],['9','40.5','6.5','26','25'],['9.5','41','7','26.5','25.4'],['10','42','7.5','27','25.8']]},
+ M:{h:['US nam','EU','UK','CM hộp','Dài bàn chân'],r:[['6','38.5','5.5','24','23.7'],['6.5','39','6','24.5','24.1'],['7','40','6','25','24.5'],['7.5','40.5','6.5','25.5','25'],['8','41','7','26','25.4'],['8.5','42','7.5','26.5','25.8'],['9','42.5','8','27','26.2'],['9.5','43','8.5','27.5','26.7'],['10','44','9','28','27.1'],['10.5','44.5','9.5','28.5','27.5'],['11','45','10','29','27.9'],['11.5','45.5','10.5','29.5','28.3'],['12','46','11','30','28.8']]},
+ W:{h:['US nữ','EU','UK','CM hộp','Dài bàn chân'],r:[['5','35.5','2.5','22','21.6'],['5.5','36','3','22.5','22'],['6','36.5','3.5','23','22.4'],['6.5','37.5','4','23.5','22.9'],['7','38','4.5','24','23.3'],['7.5','38.5','5','24.5','23.7'],['8','39','5.5','25','24.1'],['8.5','40','6','25.5','24.5'],['9','40.5','6.5','26','25'],['9.5','41','7','26.5','25.4'],['10','42','7.5','27','25.8']]},
  AM:{h:['Áo nam','Vòng ngực','Vòng eo'],r:[['XS','80–88','65–73'],['S','88–96','73–81'],['M','96–104','81–89'],['L','104–112','89–97'],['XL','112–124','97–109'],['XXL','124–136','109–121']]},
  AW:{h:['Nữ','Vòng ngực','Vòng eo','Vòng mông'],r:[['XS','76–83','60–67','84–91'],['S','83–90','67–74','91–98'],['M','90–97','74–81','98–105'],['L','97–104','81–88','105–112'],['XL','104–114','88–98','112–120']]}};
 const SZCAP={M:'Giày nam & unisex (cm)',W:'Giày nữ (cm)',AM:'Áo nam – số đo cơ thể (cm)',AW:'Áo/quần nữ – số đo cơ thể (cm)'};
 function szInfo(d,s){
   const shoe=d.g==='giay'||/^Giày|^Dép/.test(d.t||'');const fem=d.x==='Nữ';const u=String(s).toUpperCase().replace('2XL','XXL');
-  if(shoe){const t=fem?SZ.W:SZ.M,r=t.r.find(x=>x[0]===String(s));return r?`US ${fem?'nữ':'nam'} ${r[0]} = EU ${r[1]} · UK ${r[2]} · hộp ${r[3]} cm · hợp chân dài ~${r[4]} cm`:`Size US ${fem?'nữ':'nam'} ${s}`}
+  if(shoe){const t=fem?SZ.W:SZ.M,r=t.r.find(x=>x[0]===String(s));return r?`US ${fem?'nữ':'nam'} ${r[0]} = EU ${r[1]} · UK ${r[2]} · hộp ${r[3]} cm · hợp bàn chân dài ~${r[4]} cm`:`Size US ${fem?'nữ':'nam'} ${s}`}
   const t=fem?SZ.AW:SZ.AM,r=t.r.find(x=>x[0]===u);if(!r)return `Size ${s}`;
   if(/^Quần/.test(d.t||''))return fem?`Size ${r[0]}: eo ${r[2]} · mông ${r[3]} cm`:`Size ${r[0]}: eo ${r[2]} cm`;
   return fem?`Size ${r[0]}: ngực ${r[1]} · eo ${r[2]} · mông ${r[3]} cm`:`Size ${r[0]}: ngực ${r[1]} · eo ${r[2]} cm`;
